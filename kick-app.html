@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kick Recommendation App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0c0b;
+      --phone: #050607;
+      --screen: #0c100e;
+      --panel: #141a17;
+      --panel-2: #1b2320;
+      --text: #eef3ee;
+      --muted: #8fa394;
+      --line: #263029;
+      --kick: #53fc18;
+      --aqua: #53d7ff;
+      --coral: #ff796a;
+      --gold: #f7c948;
+      --shadow: 0 32px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'DM Sans', ui-sans-serif, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Atmospheric background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 10% 5%, rgba(83,252,24,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 90% 80%, rgba(83,215,255,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, #0e1511 0%, #080a09 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    h1, h2, h3, p { margin-top: 0; }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: min(1200px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 40px 24px;
+      display: grid;
+      grid-template-columns: minmax(340px, 410px) 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    /* ── Phone shell ── */
+    .phone {
+      width: min(390px, 100%);
+      height: min(820px, calc(100vh - 80px));
+      min-height: 630px;
+      margin: 0 auto;
+      padding: 14px;
+      border-radius: 50px;
+      background: linear-gradient(160deg, #232b27 0%, #050607 40%, #121618 100%);
+      box-shadow: var(--shadow);
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.08);
+      animation: phoneIn 0.7s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes phoneIn {
+      from { opacity: 0; transform: translateY(32px) scale(0.97); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .speaker {
+      width: 120px; height: 32px;
+      background: #050607;
+      border-radius: 0 0 20px 20px;
+      position: absolute;
+      left: 50%; top: 13px;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+    .speaker::after {
+      content: '';
+      position: absolute;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #0d1210;
+      border: 1px solid #1e2720;
+      right: 18px; top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .screen {
+      height: 100%;
+      border-radius: 38px;
+      overflow: hidden;
+      background: var(--screen);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      min-height: 94px;
+      padding: 36px 20px 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 3px;
+      color: var(--kick);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 800;
+      font-family: 'Syne', sans-serif;
+    }
+
+    h1 {
+      margin-bottom: 0;
+      font-size: 26px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 900;
+      line-height: 1;
+    }
+    h2 {
+      margin-bottom: 6px;
+      font-size: 18px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+    }
+    h3 {
+      margin-bottom: 3px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 13px;
+    }
+
+    .icon-button {
+      width: 40px; height: 40px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--text);
+      background: var(--panel);
+      position: relative;
+      transition: background 0.2s, border-color 0.2s;
+      font-size: 16px;
+    }
+    .icon-button:hover { background: var(--panel-2); border-color: var(--kick); }
+
+    .bell-dot {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+      right: 9px; top: 8px;
+      border: 1.5px solid var(--screen);
+    }
+
+    /* ── Pages ── */
+    .page {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 14px 88px;
+      scrollbar-width: none;
+    }
+    .page::-webkit-scrollbar { display: none; }
+    .page-active { display: block; }
+
+    /* ── Hero stream ── */
+    .hero-stream {
+      min-height: 200px;
+      padding: 16px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.82)),
+        linear-gradient(135deg, #1f6b32 0%, #2d5f82 44%, #52304d 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-stream::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 80% 20%, rgba(83,252,24,0.08), transparent 60%);
+    }
+
+    .live-badge {
+      width: fit-content;
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: #ff3e54;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .stream-meta {
+      margin-bottom: 4px;
+      color: rgba(255,255,255,0.7);
+      font-size: 11px;
+    }
+
+    .hero-stream h2 {
+      margin-bottom: 2px;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    /* ── Buttons ── */
+    .chip, .secondary-button, .primary-button {
+      border: 0;
+      border-radius: 8px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+
+    .chip {
+      white-space: nowrap;
+      min-height: 32px;
+      padding: 0 12px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .chip.active {
+      color: #071008;
+      background: var(--kick);
+      border-color: transparent;
+    }
+    .chip:hover:not(.active) { border-color: var(--kick); color: var(--text); }
+
+    .primary-button {
+      min-height: 38px;
+      padding: 0 16px;
+      color: #071008;
+      background: var(--kick);
+      font-size: 13px;
+    }
+    .primary-button:hover { background: #6fff2f; }
+    .primary-button:active { transform: scale(0.97); }
+
+    .secondary-button {
+      min-height: 36px;
+      padding: 0 12px;
+      color: var(--text);
+      background: #1e2922;
+      border: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .secondary-button:hover { border-color: var(--kick); }
+
+    .watch-now { align-self: flex-start; margin-top: 8px; }
+
+    .control-row {
+      display: flex;
+      gap: 6px;
+      margin: 14px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .control-row::-webkit-scrollbar { display: none; }
+
+    /* ── Panel ── */
+    .panel {
+      padding: 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .section-title h2 { margin: 0; }
+    .section-title span { color: var(--muted); font-size: 11px; }
+
+    /* ── Stream list ── */
+    .stream-list { display: grid; gap: 8px; }
+
+    .stream-card {
+      width: 100%;
+      min-height: 80px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .stream-card:hover { border-color: var(--kick); transform: translateX(2px); }
+    .stream-card:active { transform: scale(0.99); }
+
+    .thumb {
+      height: 58px;
+      border-radius: 8px;
+      display: grid;
+      place-items: end start;
+      padding: 5px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .thumb.gaming { background: linear-gradient(135deg, #2460c8, #6a3a96); }
+    .thumb.irl    { background: linear-gradient(135deg, #0f8554, #d4812c); }
+    .thumb.new    { background: linear-gradient(135deg, #d45e52, #d4a832); }
+
+    .stream-card p { margin: 0; font-size: 11px; }
+
+    .notify-pill {
+      min-width: 46px;
+      padding: 6px 7px;
+      border-radius: 6px;
+      background: rgba(83,252,24,0.1);
+      color: var(--kick);
+      text-align: center;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1px solid rgba(83,252,24,0.2);
+    }
+
+    /* ── Studio ── */
+    .studio-preview {
+      padding: 18px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background:
+        linear-gradient(145deg, rgba(83,252,24,0.14), rgba(83,215,255,0.07)),
+        #131d16;
+      border: 1px solid rgba(83,252,24,0.12);
+    }
+    .studio-preview h2 { font-size: 17px; }
+
+    .clip-card {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .clip-thumb {
+      height: 82px;
+      border-radius: 8px;
+      display: grid;
+      place-items: end start;
+      padding: 7px;
+      font-weight: 900;
+      font-size: 12px;
+      background: linear-gradient(135deg, #4458e0, #e06a5a);
+    }
+
+    .caption-box {
+      min-height: 68px;
+      margin-top: 10px;
+      padding: 10px;
+      color: var(--muted);
+      border: 1px dashed #334038;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      transition: border-color 0.3s;
+    }
+    .caption-box.filled { border-color: var(--kick); border-style: solid; color: var(--text); }
+
+    .revenue-panel {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .revenue-panel h2 { font-size: 16px; color: var(--kick); }
+
+    /* ── Subscriptions ── */
+    .subscription-card {
+      padding: 20px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #18261e, #261c38 70%);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .subscription-card h2 { font-size: 22px; }
+
+    .price {
+      margin: 16px 0;
+      font-size: 30px;
+      font-weight: 900;
+      font-family: 'Syne', sans-serif;
+    }
+    .price span { font-size: 13px; color: var(--muted); font-weight: 400; }
+
+    .store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .store-item {
+      min-height: 138px;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+      text-align: left;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      transition: border-color 0.15s;
+    }
+    .store-item:hover { border-color: var(--kick); }
+
+    .store-art {
+      height: 68px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #071008;
+      font-size: 28px;
+      font-weight: 950;
+      font-family: 'Syne', sans-serif;
+    }
+    .store-art.green { background: var(--kick); }
+    .store-art.coral { background: var(--coral); }
+    .store-item small { color: var(--muted); font-size: 11px; }
+    .store-item strong { font-size: 13px; }
+
+    /* ── Profile ── */
+    .profile-header {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--panel);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .avatar {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #071008;
+      background: var(--kick);
+      font-size: 22px;
+      font-weight: 950;
+      font-family: 'Syne', sans-serif;
+      flex-shrink: 0;
+    }
+
+    .toggle-row {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--text);
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .toggle-row:first-of-type { border-top: 0; }
+
+    input[type="checkbox"] {
+      width: 42px; height: 22px;
+      accent-color: var(--kick);
+      flex-shrink: 0;
+    }
+
+    .grant-card {
+      background: linear-gradient(145deg, #131f16, #1a1f28);
+      border-color: rgba(83,252,24,0.1);
+    }
+
+    /* ── Tabbar ── */
+    .tabbar {
+      height: 76px;
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px 12px;
+      background: rgba(8,11,10,0.9);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(20px);
+      flex-shrink: 0;
+    }
+
+    .tab {
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 10px;
+      font-size: 17px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .tab span { font-size: 10px; font-weight: 700; font-family: 'DM Sans', sans-serif; }
+    .tab.active { color: var(--kick); background: rgba(83,252,24,0.08); }
+    .tab:hover:not(.active) { color: var(--text); }
+
+    /* ── Demo notes (right column) ── */
+    .demo-notes {
+      max-width: 560px;
+      animation: notesIn 0.8s 0.15s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes notesIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .demo-notes .eyebrow { font-size: 11px; }
+
+    .demo-notes h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 4vw, 58px);
+      font-weight: 900;
+      line-height: 1.0;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+
+    .demo-notes h2 em {
+      font-style: normal;
+      color: var(--kick);
+    }
+
+    .demo-notes ul {
+      padding-left: 0;
+      list-style: none;
+      color: var(--muted);
+      line-height: 1.7;
+      display: grid;
+      gap: 12px;
+    }
+
+    .demo-notes li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 14px;
+    }
+
+    .demo-notes li::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--kick);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .feature-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 28px;
+    }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid;
+    }
+    .badge-green { color: var(--kick); border-color: rgba(83,252,24,0.25); background: rgba(83,252,24,0.06); }
+    .badge-aqua  { color: var(--aqua); border-color: rgba(83,215,255,0.25); background: rgba(83,215,255,0.06); }
+    .badge-coral { color: var(--coral); border-color: rgba(255,121,106,0.25); background: rgba(255,121,106,0.06); }
+    .badge-gold  { color: var(--gold); border-color: rgba(247,201,72,0.25); background: rgba(247,201,72,0.06); }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      left: 50%; bottom: 28px;
+      transform: translate(-50%, 20px);
+      min-width: 240px;
+      max-width: calc(100vw - 32px);
+      padding: 12px 18px;
+      color: #071008;
+      background: var(--kick);
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      font-weight: 900;
+      font-size: 13px;
+      text-align: center;
+      z-index: 20;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ── Modal ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(0,0,0,0.64);
+      z-index: 15;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: min(360px, 100%);
+      padding: 20px;
+      border-radius: 16px;
+      background: #111815;
+      border: 1px solid var(--line);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    }
+
+    .modal-copy { margin-bottom: 14px; font-size: 13px; }
+    .full { width: 100%; margin-top: 14px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 840px) {
+      .stage {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 20px 16px 36px;
+        align-items: start;
+      }
+      .phone {
+        height: min(820px, calc(100dvh - 40px));
+        min-height: 580px;
+      }
+      .demo-notes {
+        order: -1;
+        max-width: 420px;
+        margin: 0 auto;
+      }
+      .demo-notes h2 { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Kick mobile app recommendation demo">
+    <section class="phone" aria-label="iPhone app preview">
+      <div class="speaker"></div>
+      <div class="screen">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Kick</p>
+            <h1 id="screenTitle">For You</h1>
+          </div>
+          <button class="icon-button" id="alertButton" type="button" aria-label="Open go-live alerts">
+            <span class="bell-dot"></span>🔔
+          </button>
+        </header>
+
+        <!-- Home -->
+        <section class="page page-active" id="homePage">
+          <div class="hero-stream">
+            <div class="live-badge">LIVE</div>
+            <div>
+              <p class="stream-meta">Recommended because you watched IRL + Spanish creators</p>
+              <h2>Street Food Sprint</h2>
+              <p style="color:rgba(255,255,255,0.6);font-size:12px;margin:0">8.4K watching · LATAM · IRL</p>
+            </div>
+            <button class="primary-button watch-now" type="button">Watch Now</button>
+          </div>
+
+          <div class="control-row" role="group" aria-label="Recommendation filters">
+            <button class="chip active" data-filter="all" type="button">For You</button>
+            <button class="chip" data-filter="gaming" type="button">Gaming</button>
+            <button class="chip" data-filter="irl" type="button">IRL</button>
+            <button class="chip" data-filter="new" type="button">New Creators</button>
+          </div>
+
+          <section class="panel">
+            <div class="section-title">
+              <h2>Now Live</h2>
+              <span id="matchCount">4 matches</span>
+            </div>
+            <div class="stream-list" id="streamList"></div>
+          </section>
+        </section>
+
+        <!-- Studio -->
+        <section class="page" id="studioPage">
+          <section class="studio-preview">
+            <p class="eyebrow">Kick Studio</p>
+            <h2>Turn streams into clips that travel.</h2>
+            <p>AI finds highlights, writes captions, and suggests where to post next.</p>
+          </section>
+
+          <section class="panel">
+            <div class="section-title">
+              <h2>AI Clip Queue</h2>
+              <span>3 ready</span>
+            </div>
+            <div class="clip-card">
+              <div class="clip-thumb">00:42</div>
+              <div>
+                <h3>Last-second comeback</h3>
+                <p>Predicted lift: +18% returning viewers</p>
+                <button class="secondary-button generate-caption" type="button" style="margin-top:8px">Generate caption</button>
+              </div>
+            </div>
+            <div class="caption-box" id="captionBox">Tap "Generate caption" to create a cross-post suggestion.</div>
+          </section>
+
+          <section class="panel revenue-panel">
+            <div>
+              <p class="eyebrow">Traffic reward</p>
+              <h2>+3% bonus share</h2>
+              <p>Unlocked when clips bring new viewers back to live streams.</p>
+            </div>
+            <button class="primary-button" id="activateBonus" type="button">Activate</button>
+          </section>
+        </section>
+
+        <!-- Subs -->
+        <section class="page" id="subsPage">
+          <section class="subscription-card">
+            <p class="eyebrow">Hybrid Subscription</p>
+            <h2>Kick Plus</h2>
+            <p>Ad-free viewing, exclusive chat, creator drops, and member-only VODs.</p>
+            <div class="price">$7.99 <span>/ month</span></div>
+            <button class="primary-button" id="subscribeButton" type="button">Subscribe</button>
+          </section>
+
+          <section class="panel">
+            <div class="section-title">
+              <h2>Creator Store</h2>
+              <span>10–15% cut</span>
+            </div>
+            <div class="store-grid">
+              <button class="store-item" type="button" data-item="Digital badge">
+                <span class="store-art green">K</span>
+                <strong>Founder Badge</strong>
+                <small>$4.99</small>
+              </button>
+              <button class="store-item" type="button" data-item="Merch drop">
+                <span class="store-art coral">M</span>
+                <strong>Creator Tee</strong>
+                <small>$24.00</small>
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <!-- Profile -->
+        <section class="page" id="profilePage">
+          <section class="profile-header">
+            <div class="avatar">N</div>
+            <div>
+              <h2 style="margin-bottom:2px">Nina Viewer</h2>
+              <p style="margin:0;font-size:12px">Personalization profile</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-title">
+              <h2>Recommendation Signals</h2>
+              <span>Editable</span>
+            </div>
+            <label class="toggle-row">
+              <span>Language matching</span>
+              <input type="checkbox" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Creator collaborations</span>
+              <input type="checkbox" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Safer discovery controls</span>
+              <input type="checkbox" checked />
+            </label>
+          </section>
+
+          <section class="panel grant-card">
+            <p class="eyebrow">Social impact</p>
+            <h2>Beginner Creator Grant</h2>
+            <p>Boosts high-quality new streamers without relying only on large contracts.</p>
+          </section>
+        </section>
+
+        <nav class="tabbar" aria-label="App navigation">
+          <button class="tab active" id="homeTab" data-page="homePage" data-title="For You" type="button">⌂<span>Home</span></button>
+          <button class="tab" id="studioTab" data-page="studioPage" data-title="Kick Studio" type="button">✦<span>Studio</span></button>
+          <button class="tab" id="subsTab" data-page="subsPage" data-title="Subscriptions" type="button">$<span>Plus</span></button>
+          <button class="tab" id="profileTab" data-page="profilePage" data-title="Profile" type="button">◉<span>Me</span></button>
+        </nav>
+      </div>
+    </section>
+
+    <aside class="demo-notes">
+      <p class="eyebrow">Interactive prototype</p>
+      <h2>Recommendation<br><em>features</em> covered</h2>
+      <ul>
+        <li>Personalized "Now Live" feed based on language, category, collaborations, and watch history.</li>
+        <li>Go-live alert logic for followers and likely-interested viewers.</li>
+        <li>AI-powered Kick Studio clips, captions, traffic rewards, and cross-posting suggestions.</li>
+        <li>Hybrid viewer subscriptions, exclusive chats, merch, and digital collectibles.</li>
+      </ul>
+      <div class="feature-badges">
+        <span class="badge badge-green">Personalized Feed</span>
+        <span class="badge badge-aqua">Go-live Alerts</span>
+        <span class="badge badge-coral">AI Studio</span>
+        <span class="badge badge-gold">Kick Plus</span>
+        <span class="badge badge-green">Creator Store</span>
+        <span class="badge badge-aqua">Discovery Controls</span>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="alertModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+      <div class="section-title">
+        <h2 id="alertTitle">Go-live Alerts</h2>
+        <button class="icon-button" id="closeModal" type="button" aria-label="Close alerts" style="font-size:20px;font-weight:700">×</button>
+      </div>
+      <p class="modal-copy">Kick can notify followers plus viewers who recently showed relevant intent.</p>
+      <label class="toggle-row"><span>Favorite creators</span><input type="checkbox" checked /></label>
+      <label class="toggle-row"><span>Likely-interest alerts</span><input type="checkbox" checked /></label>
+      <label class="toggle-row"><span>New creators in my interests</span><input type="checkbox" /></label>
+      <button class="primary-button full" id="saveAlerts" type="button">Save alert settings</button>
+    </div>
+  </div>
+
+  <script>
+    const streams = [
+      { title:"Racing the Ranked Ladder", creator:"MikaRush", category:"gaming", meta:"EN · Gaming · Collab with creators you watch", viewers:"22.1K", reason:"High overlap with your esports sessions" },
+      { title:"Night Market Challenge", creator:"LunaVivo", category:"irl", meta:"ES · IRL · Recently trending in LATAM", viewers:"8.4K", reason:"Recommended from language + IRL watch history" },
+      { title:"First 100 Viewers Club", creator:"AriBuilds", category:"new", meta:"EN · Creative · Beginner creator grant", viewers:"312", reason:"New creator boosted by quality signals" },
+      { title:"Creator Duo Scrims", creator:"FalconPair", category:"gaming", meta:"AR · Gaming · Frequent collaborator", viewers:"6.7K", reason:"Collaborates with two creators you follow" },
+      { title:"City Walk and Chat", creator:"KaiLive", category:"irl", meta:"EN · Just Chatting · High chat response", viewers:"3.9K", reason:"Strong match for your chat engagement pattern" },
+    ];
+
+    const streamList = document.querySelector("#streamList");
+    const matchCount = document.querySelector("#matchCount");
+    const toast = document.querySelector("#toast");
+    let currentFilter = "all";
+    let toastTimer;
+
+    function showToast(msg) {
+      clearTimeout(toastTimer);
+      toast.textContent = msg;
+      toast.classList.add("show");
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function renderStreams() {
+      const filtered = currentFilter === "all" ? streams : streams.filter(s => s.category === currentFilter);
+      matchCount.textContent = `${filtered.length} ${filtered.length === 1 ? "match" : "matches"}`;
+      streamList.innerHTML = filtered.map(s => `
+        <button class="stream-card" type="button" data-creator="${s.creator}">
+          <span class="thumb ${s.category}">${s.viewers}</span>
+          <span>
+            <h3>${s.title}</h3>
+            <p>${s.creator} · ${s.meta}</p>
+            <p>${s.reason}</p>
+          </span>
+          <span class="notify-pill">Alert</span>
+        </button>
+      `).join("");
+      document.querySelectorAll(".stream-card").forEach(card => {
+        card.addEventListener("click", () => showToast(`Go-live alert set for ${card.dataset.creator}`));
+      });
+    }
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentFilter = chip.dataset.filter;
+        renderStreams();
+      });
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("page-active"));
+        tab.classList.add("active");
+        document.querySelector(`#${tab.dataset.page}`).classList.add("page-active");
+        document.querySelector("#screenTitle").textContent = tab.dataset.title;
+      });
+    });
+
+    document.querySelector(".generate-caption").addEventListener("click", () => {
+      const box = document.querySelector("#captionBox");
+      box.innerHTML = "<strong>Caption ready:</strong> One final fight, one perfect comeback. Watch live tonight on Kick. 📲 Post to TikTok first, YouTube Shorts 2 hrs later.";
+      box.classList.add("filled");
+      showToast("AI caption and posting plan generated");
+    });
+
+    document.querySelector("#activateBonus").addEventListener("click", e => {
+      e.currentTarget.textContent = "✓ Active";
+      showToast("Traffic reward activated for new clips");
+    });
+
+    document.querySelector("#subscribeButton").addEventListener("click", e => {
+      e.currentTarget.textContent = "✓ Subscribed";
+      showToast("Kick Plus unlocked: ad-free, exclusive chat, drops");
+    });
+
+    document.querySelectorAll(".store-item").forEach(item => {
+      item.addEventListener("click", () => showToast(`${item.dataset.item} added to cart`));
+    });
+
+    const alertModal = document.querySelector("#alertModal");
+    document.querySelector("#alertButton").addEventListener("click", () => {
+      alertModal.classList.add("open");
+      alertModal.setAttribute("aria-hidden", "false");
+    });
+    function closeAlerts() {
+      alertModal.classList.remove("open");
+      alertModal.setAttribute("aria-hidden", "true");
+    }
+    document.querySelector("#closeModal").addEventListener("click", closeAlerts);
+    document.querySelector("#saveAlerts").addEventListener("click", () => { closeAlerts(); showToast("Alert preferences saved"); });
+    alertModal.addEventListener("click", e => { if (e.target === alertModal) closeAlerts(); });
+
+    document.querySelector(".watch-now").addEventListener("click", () => showToast("Opening recommended live stream"));
+
+    renderStreams();
+  </script>
+</body>
+</html>
